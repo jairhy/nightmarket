@@ -1,15 +1,17 @@
-@baseUrl = http://localhost:3000
+@baseUrl = http://127.0.0.1:3000
 
-# Preencha com o e-mail e a senha do admin criado por `npm run seed:admin` (os mesmos do seu .env).
-@adminEmail =
-@adminSenha =
+# As credenciais são lidas do backend/.env, ao lado deste arquivo.
+@adminEmail = {{$dotenv ADMIN_EMAIL}}
+@adminSenha = {{$dotenv ADMIN_SENHA}}
 @runId = {{$guid}}
 @nomeCategoria = QA-Processadores-{{runId}}
 @nomeProduto = QA-Processador-Ryzen7-{{runId}}
+@emailCliente = qa-{{runId}}@example.com
+@senhaCliente = QA-Cliente-Senha-123
 
 # Fluxo de integração manual para a extensão REST Client do VS Code.
-# Use um banco local/de teste: os cadastros e pedidos ficam salvos.
-# O cadastro de usuários é necessário apenas na primeira execução.
+# Use um banco local/de teste. Os registros temporários são removidos ao final.
+# Se a execução for interrompida, remova os registros de teste antes de repetir.
 
 ### 1. Login do administrador
 # @name loginAdmin
@@ -23,6 +25,7 @@ Content-Type: application/json
 
 ### Token do administrador
 @tokenAdmin = {{loginAdmin.response.body.$.token}}
+@idAdmin = {{loginAdmin.response.body.$.usuario.codUsuario}}
 
 ### 2. Criar categoria de teste
 # @name criarCategoria
@@ -37,13 +40,14 @@ Content-Type: application/json
 
 ### ID da categoria criada
 @idCategoria = {{criarCategoria.response.body.$.categoria.codCategoria}}
+@nomeCategoriaCriada = {{criarCategoria.response.body.$.categoria.nome}}
 
 ### 3. Consultar a categoria criada
 GET {{baseUrl}}/categorias/{{idCategoria}}
 Authorization: Bearer {{tokenAdmin}}
 
 ### 4. Buscar categorias pelo nome
-GET {{baseUrl}}/categorias/buscar?nome={{nomeCategoria}}
+GET {{baseUrl}}/categorias/buscar?nome={{nomeCategoriaCriada}}
 Authorization: Bearer {{tokenAdmin}}
 
 ### 5. Criar produto; o backend cria o estoque automaticamente
@@ -63,6 +67,7 @@ Content-Type: application/json
 
 ### ID do produto criado
 @idProduto = {{criarProduto.response.body.$.produto.codProduto}}
+@nomeProdutoCriado = {{criarProduto.response.body.$.produto.nome}}
 
 ### 6. Consultar produto e estoque vinculado
 # @name consultarProduto
@@ -73,7 +78,7 @@ Authorization: Bearer {{tokenAdmin}}
 @idEstoque = {{consultarProduto.response.body.$.estoque.codEstoque}}
 
 ### 7. Buscar produtos pelo nome
-GET {{baseUrl}}/produtos/buscar?nome={{nomeProduto}}
+GET {{baseUrl}}/produtos/buscar?nome={{nomeProdutoCriado}}
 Authorization: Bearer {{tokenAdmin}}
 
 ### 8. Atualizar quantidade do estoque
@@ -90,19 +95,23 @@ Content-Type: application/json
 GET {{baseUrl}}/estoque/{{idEstoque}}
 Authorization: Bearer {{tokenAdmin}}
 
-### 10. Criar usuário cliente (execute uma vez)
+### 10. Criar usuário cliente de teste
+# @name criarCliente
 POST {{baseUrl}}/usuarios
 Content-Type: application/json
 
 {
   "nome": "Cliente QA",
-  "email": "joao@email.com",
-  "senha": "cliente123Senha@",
+  "email": "{{emailCliente}}",
+  "senha": "{{senhaCliente}}",
   "cpf": "22255588846",
   "cep": "01001000",
   "numero": "123",
   "tipo": "CLIENTE"
 }
+
+### E-mail do cliente criado
+@emailClienteCriado = {{criarCliente.response.body.$.usuario.email}}
 
 ### 11. Login do cliente
 # @name loginCliente
@@ -110,8 +119,8 @@ POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "email": "joao@email.com",
-  "senha": "cliente123Senha@"
+  "email": "{{emailClienteCriado}}",
+  "senha": "{{senhaCliente}}"
 }
 
 ### Token do cliente
@@ -206,7 +215,7 @@ GET {{baseUrl}}/usuarios/buscar?nome=Cliente
 Authorization: Bearer {{tokenAdmin}}
 
 ### 25. Consultar usuário por código (admin ou o próprio usuário)
-GET {{baseUrl}}/usuarios/1
+GET {{baseUrl}}/usuarios/{{idCliente}}
 Authorization: Bearer {{tokenAdmin}}
 
 ### 26. Atualizar perfil do cliente (PUT)
@@ -216,7 +225,7 @@ Content-Type: application/json
 
 {
   "nome": "Cliente QA Atualizado",
-  "email": "joao@email.com",
+  "email": "{{emailClienteCriado}}",
   "cep": "01001000",
   "numero": "321"
 }
@@ -240,7 +249,7 @@ Content-Type: application/json
 }
 
 ### 29. Cliente tentando editar outro usuário (esperado: 403)
-PUT {{baseUrl}}/usuarios/1
+PUT {{baseUrl}}/usuarios/{{idAdmin}}
 Authorization: Bearer {{tokenCliente}}
 Content-Type: application/json
 
@@ -280,9 +289,29 @@ Content-Type: application/json
   "preco": 1999.90
 }
 
-### 37. Remover pedido (admin)
+### 37. Faixas de desconto das compras (público)
+GET {{baseUrl}}/descontos
+
+### 38. Remover entrega de teste (admin)
+DELETE {{baseUrl}}/entregas/{{idEntrega}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 39. Remover pedido de teste (admin)
 DELETE {{baseUrl}}/pedidos/{{idPedido}}
 Authorization: Bearer {{tokenAdmin}}
 
-### 38. Faixas de desconto das compras (público)
-GET {{baseUrl}}/descontos
+### 40. Remover estoque de teste (admin)
+DELETE {{baseUrl}}/estoque/{{idEstoque}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 41. Remover produto de teste (admin)
+DELETE {{baseUrl}}/produtos/{{idProduto}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 42. Remover categoria de teste (admin)
+DELETE {{baseUrl}}/categorias/{{idCategoria}}
+Authorization: Bearer {{tokenAdmin}}
+
+### 43. Remover usuário cliente de teste (admin)
+DELETE {{baseUrl}}/usuarios/{{idCliente}}
+Authorization: Bearer {{tokenAdmin}}

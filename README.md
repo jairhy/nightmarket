@@ -4,13 +4,6 @@ Loja de peças de computador com tema cyberpunk. Frontend em HTML/CSS/JS puro e 
 
 ## Acesso de administrador
 
-Credenciais locais atuais do administrador:
-
-```
-E-mail: admin@gmail.com
-Senha: admin123
-```
-
 Configure `ADMIN_*` no arquivo `.env` e rode `npm run seed:admin` dentro de `backend/`
 para recriar ou atualizar o administrador (detalhes na seção 4).
 
@@ -106,13 +99,8 @@ A URL da API fica em `frontend/js/config.js` (`API_URL`, padrão `http://localho
 
 ## 4. Acesso de administrador
 
-O sistema pode usar uma conta de admin configurada no `backend/.env`. Para o ambiente local atual:
-
-```
-ADMIN_NOME=Administrador
-ADMIN_EMAIL=admin@gmail.com
-ADMIN_SENHA=admin123
-```
+Configure `ADMIN_NOME`, `ADMIN_EMAIL` e `ADMIN_SENHA` no arquivo
+`backend/.env` com valores próprios. Não coloque credenciais no repositório.
 
 Depois rode `npm run seed:admin`. O script cria o admin com a foto `backend/assets/admin.jpg` e busca o endereço pelo CEP.
 
@@ -181,7 +169,7 @@ O faturamento mensal já considera o desconto; as vendas por categoria somam o p
 
 ## 9. Testes de integração
 
-`backend/rest_client.http` (extensão REST Client do VS Code) percorre o fluxo completo: login, categorias, produtos, estoque, pedido, entrega, relatórios, perfil e as checagens de segurança (401 e 403). Rode antes `npm run seed:admin` e preencha `@adminEmail` e `@adminSenha` no topo do arquivo.
+`backend/rest_client.http` (extensão REST Client do VS Code) percorre o fluxo completo: login, categorias, produtos, estoque, pedido, entrega, relatórios, perfil e checagens de segurança (401 e 403). Rode `npm run seed:admin` e execute as requisições na ordem; o arquivo lê `ADMIN_EMAIL` e `ADMIN_SENHA` do `backend/.env`. Use um banco local/de teste: as últimas requisições removem os registros criados pelo fluxo. Se a execução for interrompida antes da limpeza, remova os registros de teste antes de repetir.
 
 ## 10. Deploy
 

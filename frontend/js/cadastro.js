@@ -17,6 +17,8 @@ function mascararCep(valor) {
 document.addEventListener('DOMContentLoaded', () => {
     const inputCpf = document.getElementById('cpf')
     const inputCep = document.getElementById('cep')
+    const inputRua = document.getElementById('rua')
+    const inputBairro = document.getElementById('bairro')
     const msgCpf = document.getElementById('msg-cpf')
     const msgCep = document.getElementById('msg-cep')
     const alertaArea = document.getElementById('alerta-area')
@@ -63,8 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 return
             }
 
-            document.getElementById('rua').value = dados.logradouro || ''
-            document.getElementById('bairro').value = dados.bairro || ''
+            inputRua.value = dados.logradouro || ''
+            inputBairro.value = dados.bairro || ''
             document.getElementById('cidade').value = `${dados.localidade || ''} / ${dados.uf || ''}`
             msgCep.textContent = 'Endereço localizado ✓'
             msgCep.style.color = 'var(--c-green)'
@@ -98,7 +100,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const resp = await fetch(`${API_URL}/usuarios`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nome, email, senha, cpf, cep, numero, tipo: 'CLIENTE' })
+                body: JSON.stringify({
+                    nome,
+                    email,
+                    senha,
+                    cpf,
+                    cep,
+                    numero,
+                    rua: inputRua.value.trim(),
+                    bairro: inputBairro.value.trim(),
+                    tipo: 'CLIENTE'
+                })
             })
             const dados = await resp.json()
 

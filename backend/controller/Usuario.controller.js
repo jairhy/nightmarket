@@ -18,7 +18,7 @@ const adminLogado = (req) => {
 }
 
 const cadastrar = async (req, res) => {
-    const { nome, email, senha, cpf, cep, numero, tipo } = req.body
+    const { nome, email, senha, cpf, cep, numero, rua, bairro, tipo } = req.body
 
     try {
         let tipoFinal = 'CLIENTE'
@@ -53,8 +53,8 @@ const cadastrar = async (req, res) => {
             cpf: cpf.replace(/\D/g, ''),
             cep: cep.replace(/\D/g, ''),
             numero,
-            rua: endereco.rua,
-            bairro: endereco.bairro,
+            rua: typeof rua === 'string' && rua.trim() ? rua.trim() : endereco.rua,
+            bairro: typeof bairro === 'string' && bairro.trim() ? bairro.trim() : endereco.bairro,
             cidade: endereco.cidade,
             uf: endereco.uf,
             tipo: tipoFinal
